@@ -33,6 +33,7 @@ body[data-side="spill"] #spill, body[data-side="hage"] #hage { animation: apne .
 #vert { position: absolute; left: calc(var(--venstre) - 6px); bottom: -7vh; width: min(15vh, 13vw); z-index: 2; }
 #voksenknapp { position: absolute; right: var(--hoyre); bottom: var(--bunnkant); z-index: 2; padding: 9px 18px; border-radius: 30px; color: var(--krem); background: linear-gradient(var(--gronn), var(--gronn)) no-repeat left / 0 100% rgb(0 0 0 / .28); font-size: 15px; font-weight: 700; line-height: 1.15; }
 #voksenknapp small { display: block; font-size: 12px; font-weight: 500; }
+#versjon { position: absolute; right: calc(var(--hoyre) + 122px); bottom: calc(var(--bunnkant) + 14px); z-index: 2; margin: 0; padding: 3px 10px; border-radius: 12px; color: var(--krem); background: rgb(0 0 0 / .28); font-size: 13px; font-weight: 600; pointer-events: none; }
 #voksenknapp.holder { background-size: 100% 100%; transition: background-size 2s linear; }
 
 /* ---------- Spillene ---------- */

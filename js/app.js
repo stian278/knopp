@@ -2,6 +2,8 @@
    Startsiden, rundene og hagen
    ============================================================ */
 
+const VERSJON = 4;      // økes med én i hver commit, og vises nederst på startsiden
+
 const vis = side => { document.body.dataset.side = side; for (const s of document.querySelectorAll(".side")) s.inert = s.id !== side; };
 
 /* ---------- Startsiden ---------- */
@@ -13,7 +15,7 @@ function tegnHjem() {
     st.setProperty("--x", r.x + r.width / 2 + "px"); st.setProperty("--y", r.y + r.height / 2 + "px");
     el.dataset.spill === "hage" ? apneHage() : runde(el.dataset.spill);
   }));
-  $("#vert").innerHTML = knoppfigur(6);
+  $("#vert").innerHTML = knoppfigur(6); $("#versjon").textContent = "Versjon " + VERSJON;
 }
 let nyVersjon = false;
 function hjem() { if (nyVersjon) return location.reload(); okt++; rolig(); Lyd.stopp(); document.querySelector(".regn")?.remove(); vis("hjem"); }

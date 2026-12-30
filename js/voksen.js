@@ -51,7 +51,8 @@ function tegnVoksen() {
   n.onclick = () => { if (!sikker) { sikker = true; n.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { sikker = false; n.textContent = "Nullstill framgangen"; }, 4000); return; } T.niv = {}; T.ord = {}; T.antall = {}; lagre(); tegnVoksen(); };
   frisk();
   const versjon = f.querySelector(".versjon"), hent = f.querySelector(".hent"), sw = navigator.serviceWorker?.controller;
-  fetch("js/app.js").then(s => { const d = new Date(s.headers.get("last-modified")); if (d > 0) versjon.textContent = `Du har versjonen fra ${d.toLocaleString("nb-NO", { dateStyle: "long", timeStyle: "short" })}.`; }).catch(() => { });
+  versjon.textContent = `Du har versjon ${VERSJON}.`;
+  fetch("js/app.js").then(s => { const d = new Date(s.headers.get("last-modified")); if (d > 0) versjon.textContent = `Du har versjon ${VERSJON}, fra ${d.toLocaleString("nb-NO", { dateStyle: "long", timeStyle: "short" })}.`; }).catch(() => { });
   hent.onclick = () => {
     if (!sw) return location.reload();
     hent.disabled = true; versjon.textContent = "Ser etter ny versjon …";
@@ -59,7 +60,7 @@ function tegnVoksen() {
       if (!["hentet ny", "har siste", "fikk ikke hentet"].includes(e.data)) return;
       navigator.serviceWorker.removeEventListener("message", svar); hent.disabled = false;
       if (e.data === "hentet ny") return location.reload();
-      versjon.textContent = e.data === "har siste" ? "Du har siste versjon." : "Fikk ikke hentet ny versjon. Sjekk at enheten har nett.";
+      versjon.textContent = e.data === "har siste" ? `Du har siste versjon, nummer ${VERSJON}.` : "Fikk ikke hentet ny versjon. Sjekk at enheten har nett.";
     });
     sw.postMessage("hent");
   };
