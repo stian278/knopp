@@ -1,0 +1,135 @@
+:root {
+  --blekk: #17332e; --krem: #fff6e3; --smor: #ffd04f; --or: #f2673a; --rosa: #ef6f9b; --gronn: #2f9360; --mork: #14503f;
+  --x: 50vw; --y: 50vh;
+  --kant: max(18px, env(safe-area-inset-top)); --venstre: max(18px, env(safe-area-inset-left)); --hoyre: max(18px, env(safe-area-inset-right)); --bunnkant: max(18px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #8fd0e6; color: var(--blekk); font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 5px solid var(--blekk); outline-offset: 4px; border-radius: 20px; }
+svg { display: block; pointer-events: none; }
+
+.side { position: fixed; inset: 0; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+body[data-side="hjem"] #hjem, body[data-side="spill"] #spill, body[data-side="hage"] #hage, body[data-side="voksen"] #voksen { visibility: visible; opacity: 1; transition: opacity .25s; }
+body[data-side="spill"] #spill, body[data-side="hage"] #hage { animation: apne .55s cubic-bezier(.3, .8, .4, 1); }
+@keyframes apne { from { clip-path: circle(4% at var(--x) var(--y)); } to { clip-path: circle(150% at var(--x) var(--y)); } }
+
+/* ---------- Blomster ---------- */
+.blomst { width: 100%; height: 100%; overflow: visible; }
+.kron { transform: scale(var(--apen)); transition: transform .5s cubic-bezier(.3, 1.8, .5, 1); }
+
+/* ---------- Startsiden ---------- */
+#hjem { background: #8fd0e6; }
+.bakker { position: absolute; inset: auto 0 0; width: 100%; height: 46%; }
+#bed { --b: min(21.5vw, 36vh); position: absolute; inset: var(--kant) 0 0; display: grid; grid-template-columns: repeat(4, var(--b)); align-content: center; justify-content: center; gap: 4vh 1.6vw; padding-bottom: 5vh; }
+.spillblomst { position: relative; width: var(--b); height: var(--b); animation: vugg 5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -1.3s); transform-origin: 50% 130%; }
+.spillblomst::before { content: ""; position: absolute; left: 50%; top: 60%; width: 11px; margin-left: -5px; height: 100vh; background: var(--gronn); z-index: -1; }
+.spillblomst:nth-child(odd) { top: 2.4vh; } .spillblomst:nth-child(even) { top: -2vh; }
+.spillblomst:nth-child(n+5) { left: 2.6vw; } .spillblomst:nth-child(-n+4) { left: -2.6vw; }
+.spillblomst .blomst { transition: transform .2s; } .spillblomst:active .blomst { transform: scale(.92); }
+#bed { isolation: isolate; }
+@keyframes vugg { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+#vert { position: absolute; left: calc(var(--venstre) - 6px); bottom: -7vh; width: min(15vh, 13vw); z-index: 2; }
+#voksenknapp { position: absolute; right: var(--hoyre); bottom: var(--bunnkant); z-index: 2; padding: 9px 18px; border-radius: 30px; color: var(--krem); background: linear-gradient(var(--gronn), var(--gronn)) no-repeat left / 0 100% rgb(0 0 0 / .28); font-size: 15px; font-weight: 700; line-height: 1.15; }
+#voksenknapp small { display: block; font-size: 12px; font-weight: 500; }
+#voksenknapp.holder { background-size: 100% 100%; transition: background-size 2s linear; }
+
+/* ---------- Spillene ---------- */
+#spill { background: var(--bunn); }
+.bakke { position: absolute; inset: auto -10vw 0; height: 17vh; background: #1d6b57; border-radius: 50% 50% 0 0 / 60% 60% 0 0; }
+.hjemknapp { position: absolute; left: var(--venstre); top: var(--kant); z-index: 5; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: var(--krem); }
+.hjemknapp svg { width: 38px; }
+#figur { position: absolute; left: var(--venstre); bottom: -3vh; width: min(21vh, 21vw); z-index: 4; }
+.knoppfigur { width: 100%; overflow: visible; }
+.blad { transform: scale(0); transition: transform .6s cubic-bezier(.3, 1.9, .5, 1); } .blad.ute { transform: scale(1); }
+.oyne { animation: blunk 5s infinite; transform-origin: 0 -8px; }
+@keyframes blunk { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+.hopp .knoppfigur { animation: hopp .5s; } .vink .knoppfigur { animation: vink .9s; }
+@keyframes hopp { 40% { transform: translateY(-9%) scale(1.05, .97); } }
+@keyframes vink { 25%, 75% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+
+#scene { position: absolute; inset: var(--kant) max(16px, var(--hoyre)) 12vh; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 2vh; transition: opacity .3s, transform .3s; }
+#scene.ut { opacity: 0; transform: translateY(-20px); }
+#scene > * { animation: inn .4s backwards; } @keyframes inn { from { opacity: 0; transform: translateY(24px); } }
+.topp { display: grid; place-items: center; max-width: 100%; }
+.bilde.stor { width: min(34vh, 50vw); height: min(34vh, 50vw); }
+.valg { display: flex; justify-content: center; gap: 2.4vw; }
+.svar { width: min(36vh, 24vw, 280px); aspect-ratio: 1; transition: opacity .3s, scale .3s, filter .3s; animation: spir .5s backwards cubic-bezier(.3, 1.6, .5, 1); animation-delay: calc(.12s + var(--i) * .09s); }
+@keyframes spir { from { transform: scale(0); } }
+.valg[data-antall="4"] .svar { width: min(34vh, 20vw, 260px); }
+.svar.brukt { opacity: .28; scale: .8; animation: rist .4s; }
+.svar.riktig { scale: 1.12; } .lost .svar:not(.riktig) { opacity: 0; }
+.svar.hint, .rute.hint { animation: puls 1s infinite; } @keyframes puls { 50% { transform: scale(1.09); } }
+@keyframes rist { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.rist { animation: rist .4s !important; }
+.kort { display: grid; place-items: center; width: 100%; height: 100%; padding: 13%; background: var(--krem); border-radius: 24%; } .kort .bilde { width: 100%; height: 100%; }
+
+.rekke { display: flex; justify-content: center; gap: 1vw; } .rekke span { width: min(26vh, 19vw); aspect-ratio: 1; }
+.rekke.monster { gap: 0; } .rekke.monster span { width: min(24vh, 11vw); }
+.mangler { animation: puls 1.6s infinite; }
+
+/* Skriv */
+.ark { position: relative; height: 100%; display: grid; place-items: center; }
+.spor { height: min(76vh, 104vw); aspect-ratio: 124 / 156; background: var(--krem); border-radius: 34px; pointer-events: auto; touch-action: none; cursor: pointer; }
+.spor path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vei { stroke: #f0dfb8; stroke-width: 21; } .prikk { stroke: #cdb482; stroke-width: 2.2; stroke-dasharray: .1 7; }
+.ranke { stroke: var(--gronn); stroke-width: 17; } .ferdig .ranke { stroke: var(--rosa); transition: stroke .3s; } .ferdig .prikk { opacity: 0; }
+.start circle { fill: var(--or); } .start .puls { animation: ring 1.3s infinite; } .start.her circle { animation: ring 0.5s 2; }
+@keyframes ring { to { transform: scale(2); opacity: 0; } }
+.viser { fill: var(--or); opacity: .5; }
+.belonning { position: absolute; right: -9%; bottom: 3%; width: min(24vh, 26vw); animation: spir .6s cubic-bezier(.3, 1.8, .5, 1); }
+
+/* Lag ord */
+.ruter, .brikker { --s: min(20vh, 150px, calc(86vw / var(--n) - 12px)); display: flex; justify-content: center; gap: 12px; }
+.rute, .brikke { width: var(--s); height: calc(var(--s) * 1.16); display: grid; place-items: center; border-radius: 24%; }
+.rute svg, .brikke svg { height: calc(var(--s) * .86); }
+.rute { border: 5px dashed rgb(23 51 46 / .35); color: rgb(23 51 46 / .17); transition: gap .3s; } .rute[data-fylt] { border: 0; background: var(--smor); }
+.brikke { background: var(--krem); touch-action: none; position: relative; animation: spir .5s backwards cubic-bezier(.3, 1.6, .5, 1); animation-delay: calc(var(--i) * .07s); } .brikke.loftet { z-index: 9; scale: 1.1; } .brikke.brukt { visibility: hidden; }
+.syng { animation: hopp2 .4s; background: var(--rosa) !important; } @keyframes hopp2 { 40% { transform: translateY(-22px); } }
+.ruter { transition: gap .4s; } .ruter.samlet { gap: 0; }
+.meg { width: min(23vh, 30vw); }
+
+/* Tell og regn */
+.tellrad { display: flex; align-items: center; justify-content: center; gap: 2vw; width: 100%; } .mal { width: min(29vh, 22vw); aspect-ratio: 1; flex: none; }
+.larvebrett { height: min(20vh, 15vw); width: min(72vw, 118vh); } .larve { height: 100%; max-width: 100%; overflow: visible; }
+.larve .ledd { pointer-events: auto; cursor: pointer; } .larve.ny .ledd[data-i="0"] { animation: spir .3s; transform-box: fill-box; transform-origin: center; }
+.larve.dans .ledd { animation: bolge .6s 3; animation-delay: calc(var(--i) * .07s); } @keyframes bolge { 50% { transform: translateY(-14px); } }
+.bær { display: grid; grid-template-columns: repeat(5, min(17vh, 14vw)); gap: 1.6vh 2vw; } .jordbar { aspect-ratio: 1; transition: scale .25s, opacity .25s; } .jordbar .bilde { width: 100%; height: 100%; } .spist { scale: 0; opacity: 0; }
+.ferdigknapp { position: absolute; right: 0; bottom: -4vh; z-index: 5; width: min(17vh, 20vw); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--smor); } .ferdigknapp svg { width: 62%; } .ferdigknapp:active { scale: .93; }
+.stykke { display: flex; align-items: center; justify-content: center; gap: 1.6vw; height: 24vh; } .stykke span { width: calc((var(--n) * 58 + 118) * min(.094vw, .2vh)); } .stykke .larve { width: 100%; height: auto; } .pluss { width: 7vh; flex: none; }
+
+/* Runden er ferdig */
+#ferdig { position: absolute; inset: 0 0 6vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; }
+#stor { width: min(38vh, 50vw); animation: spir .8s cubic-bezier(.3, 1.6, .5, 1); } #stor .knoppfigur { animation: vink 1.6s infinite; transform-origin: 50% 100%; }
+#ovd { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vw; min-height: 0; } #ovd span { width: min(17vh, 14vw); aspect-ratio: 1; animation: spir .5s backwards cubic-bezier(.3, 1.6, .5, 1); animation-delay: calc(.5s + var(--i) * .15s); }
+.knapper { display: flex; gap: 28px; z-index: 2; } .knapper button { position: static; width: min(17vh, 110px); height: min(17vh, 110px); border-radius: 50%; display: grid; place-items: center; background: var(--krem); } .knapper svg { width: 58%; } #igjen { background: var(--smor); }
+#ferdig:not([hidden]) ~ .x, #spill:has(#ferdig:not([hidden])) #figur, #spill:has(#ferdig:not([hidden])) > .hjemknapp { display: none; }
+.regn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; } .regn i { position: absolute; top: -30px; width: 16px; height: 22px; border-radius: 80% 10% 80% 10%; animation: fall var(--t) var(--d) linear both; } @keyframes fall { to { transform: translate(var(--v), 110vh) rotate(620deg); } }
+
+/* Hagen */
+#hage { background: #1d6b57; overflow-y: auto; -webkit-overflow-scrolling: touch; } #hage .hjemknapp { position: fixed; }
+#hagebed { padding: calc(var(--kant) + 78px) 4vw 60px; max-width: 1240px; margin: auto; } .rad { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; } .rad + .rad { margin-top: 34px; padding-top: 34px; border-top: 6px dotted #58b368; }
+.rad button { aspect-ratio: 1; } .rad .lukket { scale: 1.15; } .rad .dans { animation: hopp2 .45s; }
+
+/* Voksenhjørnet */
+#voksen { background: #f3f7f2; overflow-y: auto; -webkit-overflow-scrolling: touch; } #voksenflate { max-width: 760px; margin: auto; padding: calc(var(--kant) + 8px) 22px 80px; font-size: 17px; line-height: 1.5; }
+#voksen header { display: flex; justify-content: space-between; align-items: center; } #voksen h1 { font-size: 30px; } #voksen h2 { font-size: 21px; margin: 38px 0 6px; } #voksen p { max-width: 62ch; }
+#voksen input { margin-top: 12px; width: min(100%, 320px); padding: 12px 16px; font: inherit; font-size: 20px; border: 2px solid #9db8ab; border-radius: 12px; background: #fff; color: inherit; user-select: text; -webkit-user-select: text; }
+#voksen .lukk, #voksen li button, .nullstill { padding: 9px 16px; border-radius: 12px; background: #dbe8df; font-weight: 600; } #voksen .lukk { background: var(--mork); color: #fff; } .nullstill { margin-top: 12px; }
+.bokstavvalg { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; } .bokstavvalg button { aspect-ratio: 1; padding: 5px; border-radius: 16px; border: 3px solid transparent; background: #d5e6da; } .bokstavvalg .lukket { scale: 1.4; } .bokstavvalg [aria-pressed="true"] { border-color: var(--or); background: #ffe2c9; }
+details { margin-top: 12px; background: #fff; border-radius: 16px; padding: 14px 18px; } summary { font-weight: 700; cursor: pointer; } .teller { font-weight: 500; color: #4e6a60; margin-left: 8px; font-variant-numeric: tabular-nums; } details p { margin-top: 8px; }
+#voksen ul { list-style: none; padding: 0; margin-top: 8px; } #voksen li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #e3ebe5; } .tegn svg { width: 38px; } .tekst { flex: 1; min-width: 0; }
+#voksen li .hor, #voksen li .slett { visibility: hidden; } #voksen li.har .hor, #voksen li.har .slett { visibility: visible; } #voksen li.har .ta { background: #bfe3c6; } #voksen li.tar .ta { background: #c8323b; color: #fff; } .melding { margin-top: 12px; min-height: 1.5em; font-weight: 600; color: #a8262f; }
+
+/* ---------- Stående skjerm ---------- */
+@media (orientation: portrait) {
+  #bed { --b: min(42vw, 20vh); grid-template-columns: repeat(2, var(--b)); gap: 1.6vh 6vw; padding-bottom: 9vh; }
+  .spillblomst:nth-child(n) { left: 0; } .spillblomst:nth-child(4n+1), .spillblomst:nth-child(4n+2) { left: -3vw; } .spillblomst:nth-child(4n+3), .spillblomst:nth-child(4n) { left: 3vw; }
+  #vert { width: 19vw; bottom: -3vh; } .bakke { height: 13vh; } #scene { bottom: 14vh; }
+  .valg { flex-wrap: wrap; gap: 3vw; } .svar { width: 29vw; } .valg[data-antall="4"] .svar { width: 38vw; max-width: 25vh; }
+  .tellrad { flex-direction: column; gap: 3vh; } .mal { width: 34vw; } .larvebrett { width: 92vw; display: grid; place-items: center; } .bær { grid-template-columns: repeat(5, 15vw); } .ferdigknapp { bottom: -9vh; }
+  .stykke { flex-wrap: wrap; height: auto; } .stykke span { width: calc((var(--n) * 58 + 118) * .11vw); }
+}
+@media (max-width: 560px) { #voksen li { flex-wrap: wrap; } .tekst { flex-basis: 60%; } }
+@media (prefers-reduced-motion: reduce) { .spillblomst, .oyne, #stor .knoppfigur, .mangler { animation: none; } .regn { display: none; } #spill, #hage { animation: none !important; } }
