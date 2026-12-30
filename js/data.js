@@ -27,7 +27,7 @@ const RIM = [["sol", "stol"], ["bil", "pil"], ["hus", "mus"], ["katt", "hatt"], 
 const TALLORD = ["null", "én", "to", "tre", "fire", "fem", "seks", "sju", "åtte", "ni", "ti"];
 
 const FRASER = {
-  finn: "Finn", somi: "som i", hor: "Hvilken lyd hører du først i", rim: "Hva rimer på", lag: "Lag ordet", skriv: "Skriv",
+  finn: "Finn", somi: "som i", hor: "Hvilken lyd hører du først i", rim: "Hva rimer på", lag: "Lag ordet", navnet: "Lag navnet ditt!", skriv: "Skriv",
   mange: "Så mange jordbær vil larven ha:", ble: "Nå har den fått", blir: "Hvor mange blir", pluss: "pluss",
   mangler: "Hvilket tall mangler?", monster: "Hva kommer så?", hage: "Her er hagen din!",
   ros1: "Ja!", ros2: "Så bra!", ros3: "Du fikk det til!", ferdig: "Nå blomstrer Knopp!",

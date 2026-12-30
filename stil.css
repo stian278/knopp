@@ -56,9 +56,9 @@ body[data-side="spill"] #spill, body[data-side="hage"] #hage { animation: apne .
 .topp { display: grid; place-items: center; max-width: 100%; }
 .bilde.stor { width: min(34vh, 50vw); height: min(34vh, 50vw); }
 .valg { display: flex; justify-content: center; gap: 2.4vw; }
-.svar { width: min(36vh, 24vw, 280px); aspect-ratio: 1; transition: opacity .3s, scale .3s, filter .3s; animation: spir .5s backwards cubic-bezier(.3, 1.6, .5, 1); animation-delay: calc(.12s + var(--i) * .09s); }
+.svar { width: min(32vh, 24vw, 250px); aspect-ratio: 1; transition: opacity .3s, scale .3s, filter .3s; animation: spir .5s backwards cubic-bezier(.3, 1.6, .5, 1); animation-delay: calc(.12s + var(--i) * .09s); }
 @keyframes spir { from { transform: scale(0); } }
-.valg[data-antall="4"] .svar { width: min(34vh, 20vw, 260px); }
+.valg { margin-bottom: 3vh; } .valg[data-antall="4"] .svar { width: min(28vh, 17vw, 210px); }
 .svar.brukt { opacity: .28; scale: .8; animation: rist .4s; }
 .svar.riktig { scale: 1.12; } .lost .svar:not(.riktig) { opacity: 0; }
 .svar.hint, .rute.hint { animation: puls 1s infinite; } @keyframes puls { 50% { transform: scale(1.09); } }
@@ -67,7 +67,7 @@ body[data-side="spill"] #spill, body[data-side="hage"] #hage { animation: apne .
 .kort { display: grid; place-items: center; width: 100%; height: 100%; padding: 13%; background: var(--krem); border-radius: 24%; } .kort .bilde { width: 100%; height: 100%; }
 
 .rekke { display: flex; justify-content: center; gap: 1vw; } .rekke span { width: min(26vh, 19vw); aspect-ratio: 1; }
-.rekke.monster { gap: 0; } .rekke.monster span { width: min(24vh, 11vw); }
+.rekke.monster { gap: 0; } .rekke.monster span { width: min(24vh, 11vw, calc((100vw - 2 * var(--venstre) - 150px) / 8)); }
 .mangler { animation: puls 1.6s infinite; }
 
 /* Skriv */
@@ -79,7 +79,7 @@ body[data-side="spill"] #spill, body[data-side="hage"] #hage { animation: apne .
 .start circle { fill: var(--or); } .start .puls { animation: ring 1.3s infinite; } .start.her circle { animation: ring 0.5s 2; }
 @keyframes ring { to { transform: scale(2); opacity: 0; } }
 .viser { fill: var(--or); opacity: .5; }
-.belonning { position: absolute; right: -9%; bottom: 3%; width: min(24vh, 26vw); animation: spir .6s cubic-bezier(.3, 1.8, .5, 1); }
+.belonning { position: absolute; left: calc(100% + 1.5vw); bottom: 3%; width: min(24vh, 20vw); animation: spir .6s cubic-bezier(.3, 1.8, .5, 1); }
 
 /* Lag ord */
 .ruter, .brikker { --s: min(20vh, 150px, calc(86vw / var(--n) - 12px)); display: flex; justify-content: center; gap: 12px; }
@@ -128,8 +128,9 @@ details { margin-top: 12px; background: #fff; border-radius: 16px; padding: 14px
   #bed { --b: min(42vw, 20vh); grid-template-columns: repeat(2, var(--b)); gap: 1.6vh 6vw; padding-bottom: 9vh; }
   .spillblomst:nth-child(n) { left: 0; } .spillblomst:nth-child(4n+1), .spillblomst:nth-child(4n+2) { left: -3vw; } .spillblomst:nth-child(4n+3), .spillblomst:nth-child(4n) { left: 3vw; }
   #vert { width: 19vw; bottom: -3vh; } .bakke { height: 13vh; } #scene { bottom: 14vh; }
-  .valg { flex-wrap: wrap; gap: 3vw; } .svar { width: 29vw; } .valg[data-antall="4"] .svar { width: 38vw; max-width: 25vh; }
-  .tellrad { flex-direction: column; gap: 3vh; } .mal { width: 34vw; } .larvebrett { width: 92vw; display: grid; place-items: center; } .bær { grid-template-columns: repeat(5, 15vw); } .ferdigknapp { bottom: -9vh; }
+  .valg { flex-wrap: wrap; gap: 3vw; } .svar { width: 27vw; } .valg[data-antall="4"] .svar { width: 36vw; max-width: 21vh; } .rekke.monster span { width: 11vw; }
+  .belonning { left: auto; right: -3%; bottom: -13vh; width: min(17vh, 30vw); }
+  .tellrad { flex-direction: column; gap: 3vh; } .mal { width: 34vw; } .larvebrett { width: 92vw; height: 16vw; display: flex; justify-content: center; } .bær { grid-template-columns: repeat(5, 15vw); } .ferdigknapp { bottom: -9vh; }
   .stykke { flex-wrap: wrap; height: auto; } .stykke span { width: calc((var(--n) * 58 + 118) * .11vw); }
 }
 @media (max-width: 560px) { #voksen li { flex-wrap: wrap; } .tekst { flex-basis: 60%; } }

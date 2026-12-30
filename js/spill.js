@@ -40,7 +40,10 @@ function andreBokstaver(b, antall) {
 
 /* ---------- Økten: alt som venter på noe, sjekker at barnet ikke har gått ut imens ---------- */
 let okt = 0, gjenta = null, venteklokke;
-function sporsmal(...deler) { gjenta = () => { settKlokke(); return Lyd.si(...deler); }; return gjenta(); }
+function sporsmal(...deler) {      // barnet får se oppgaven et øyeblikk før den leses, om det ikke alt har begynt å svare
+  const g = gjenta = () => { settKlokke(); return Lyd.si(...deler); }, nr = Lyd.nr;
+  settKlokke(); setTimeout(() => { if (gjenta === g && Lyd.nr === nr) g(); }, 700);
+}
 function settKlokke() {      // sier spørsmålet igjen når det har vært stille lenge, og aldri oppå noe annet
   clearTimeout(venteklokke);
   venteklokke = setTimeout(() => { if (!gjenta) return; if (Lyd.snakker) return settKlokke(); $("#figur").classList.add("vink"); setTimeout(() => $("#figur").classList.remove("vink"), 900); gjenta(); }, 16000);
@@ -139,14 +142,15 @@ function skriv(i) {
 function lagOrd(i) {
   const navn = navnebokstaver(), eget = i === 2 && navn.length > 1 && navn.length <= 12;
   const gjort = STAVEORD.filter(o => T.ord[o]).length, ord = eget ? null : (nylige.push(tilf(STAVEORD.slice(0, 6 + gjort).filter(o => !nylige.includes(o)))), nylige.length > 3 && nylige.shift(), nylige.at(-1));
-  const b = eget ? navn : [...ord.toUpperCase()], ganger = T.ord[eget ? "*navn" : ord] || 0, si = eget ? D.navn() : D.ord(ord);
+  const b = eget ? navn : [...ord.toUpperCase()], ganger = T.ord[eget ? "*navn" : ord] || 0;
+  const kanNavn = Lyd.klipp.has("navn") || Lyd.lokal, si = !eget ? D.ord(ord) : kanNavn ? D.navn() : D.ros();      // navnet sies bare når det finnes et opptak eller en stemme på enheten
   const ekstra = ganger > 1 && b.length < 6 ? andreBokstaver(b[0], 6).filter(x => !b.includes(x)).slice(0, 2) : [];
   const scene = $("#scene"); let bom = 0, ferdig = false;
   scene.innerHTML = `<div class="topp">${eget ? `<div class="meg">${knoppfigur(6)}</div>` : bilde(ord, "stor")}</div>
     <div class="ruter" style="--n:${b.length}">${b.map(x => `<span class="rute">${ganger < 1 ? `<svg viewBox="0 0 100 140">${glyf(x, 50, 70, 112, "currentColor", 15)}</svg>` : ""}</span>`).join("")}</div>
     <div class="brikker" style="--n:${b.length + ekstra.length}">${stokk([...b, ...ekstra]).map((x, k) => `<button class="brikke" data-b="${x}" style="--i:${k}" aria-label="${x}"><svg viewBox="0 0 100 140">${glyf(x, 50, 70, 112)}</svg></button>`).join("")}</div>`;
   const ruter = [...scene.querySelectorAll(".rute")], ledig = k => !ruter[k].dataset.fylt;
-  sporsmal(D.f("lag"), si);
+  sporsmal(...(!eget ? [D.f("lag"), si] : kanNavn ? [D.f("navnet"), si] : [D.f("navnet")]));
   return new Promise(ok => {
     async function legg(el, k) {
       const x = el.dataset.b; el.style.translate = "";
@@ -154,7 +158,7 @@ function lagOrd(i) {
       ruter[k].dataset.fylt = 1; ruter[k].classList.remove("hint"); ruter[k].innerHTML = el.innerHTML; el.classList.add("brukt"); el.disabled = true; Lyd.plopp(k); const sagt = Lyd.si(D.lyd(x));
       if (ferdig || b.some((_, j) => ledig(j))) return;
       ferdig = true; rolig(); const min = okt; await taletid(sagt, 700); await vent(200);
-      for (let j = 0; j < b.length && okt === min; j++) { ruter[j].classList.add("syng"); await taletid(Lyd.si(D.lyd(b[j])), 420); }      // lydene trekkes sammen til ordet
+      for (let j = 0; j < b.length && okt === min; j++) { ruter[j].classList.add("syng"); await taletid(Lyd.si(D.lyd(b[j])), 420); await vent(160); }      // lydene trekkes sammen til ordet
       if (okt !== min) return;
       Lyd.riktig(); scene.querySelector(".ruter").classList.add("samlet"); await taletid(Lyd.si(si), 1500);
       const id = eget ? "*navn" : ord; T.ord[id] = ganger + 1; lagre(); ok({ n: null, ok: !bom });
@@ -211,7 +215,7 @@ function regn(i) {
 /* ---------- Mønster: hva kommer så? ---------- */
 function monster() {
   const g = T.antall.monster || 0, m = tilf(g < 2 ? ["AB", "AB", "AAB"] : g < 5 ? ["AAB", "ABB", "ABC"] : ["ABC", "AABB", "ABBC", "ABAC"]);
-  const typer = stokk([0, 1, 2, 3, 6, 9]).slice(0, 4), nr = b => typer["ABC".indexOf(b)], fig = x => blomst("", x, 1), n = m.length > 3 ? 7 : m.length * 2 + 1 + (m.length === 2 ? 1 : 0);
+  const typer = stokk([0, 1, 2, 3, 5, 6]).slice(0, 4), nr = b => typer["ABC".indexOf(b)], fig = x => blomst("", x, 1), n = m.length > 3 ? 7 : m.length * 2 + 1 + (m.length === 2 ? 1 : 0);
   const rad = Array.from({ length: n + 1 }, (_, i) => m[i % m.length]), svar = nr(rad[n]);
   const valg = stokk([...new Set([...m].map(nr))].concat(new Set(m).size < 3 ? [typer[3]] : []));
   return velg({ topp: `<div class="rekke monster">${rad.slice(0, n).map(b => `<span>${fig(nr(b))}</span>`).join("")}<span class="mangler">${blomst(glyf("?", 100, 100, 62), 5, .55)}</span></div>`, tale: [D.f("monster")], valg: valg.map(x => ({ html: fig(x), navn: "blomst " + (typer.indexOf(x) + 1), ok: x === svar })), ros: [D.ros()], etter: s => { s.querySelector(".mangler").innerHTML = fig(svar); } });

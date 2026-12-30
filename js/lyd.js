@@ -102,6 +102,7 @@ const Lyd = {
     }
     await this.stille(id);
     for (const b of biter) {
+      if (b !== biter[0]) await vent(240);      // en liten pause mellom leddene, så «Skriv» og bokstaven ikke glir sammen
       if (this.nr !== id) return;
       await (b.klipp ? this.spill(b.klipp, id) : this.les(b.tekst, b.privat, id));
     }

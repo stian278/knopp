@@ -20,7 +20,9 @@ BOKSTAVNAVN = dict(A="ˈɑː", B="bˈeː", C="sˈeː", D="dˈeː", E="ˈeː", F=
 
 
 def setninger():
-    """Alle setningene appen kan si, med samme nøkler som Lyd.si() slår opp på."""
+    """Alle setningene appen kan si, med samme nøkler som Lyd.si() slår opp på.
+
+    «Finn», «Skriv» og rimordene står alene, for appen legger selv en liten pause mellom leddene."""
     js = (ROT / "js/data.js").read_text("utf-8") + ";process.stdout.write(JSON.stringify({BOKSTAVER,BOKSTAVORD,STAVEORD,RIM,TALLORD,FRASER}))"
     d = json.loads(subprocess.run(["node", "-"], input=js.encode(), capture_output=True, check=True).stdout.decode())
     f, tall, bokord = d["FRASER"], d["TALLORD"], d["BOKSTAVORD"]
@@ -36,15 +38,11 @@ def setninger():
         if som:
             ut[f"lyd:{b}{k}"] = navn(b) + som + "."
             ut[f"frase:hor+ord:{bokord[b]}"] = f"{f['hor']} {ord_(bokord[b])}?"
-        for g in ("finn", "skriv"):
-            ut[f"frase:{g}+lyd:{b}{k}"] = f"{f[g]} {navn(b)}{som}."
     for o in d["STAVEORD"]:
         ut[f"frase:lag+ord:{o}"] = f"{f['lag']} {ord_(o)}."
-    for a, b in [*d["RIM"], *(p[::-1] for p in d["RIM"])]:
+    for a in (o for p in d["RIM"] for o in p):
         ut[f"frase:rim+ord:{a}"] = f"{f['rim']} {ord_(a)}?"
-        ut[f"ord:{a}+ord:{b}"] = f"{ord_(a)}, {ord_(b)}!"
     for n in range(1, 11):
-        ut[f"frase:skriv+tall:{n}"] = f"{f['skriv']} {tall[n]}."
         ut[f"frase:mange+tall:{n}"] = f"{f['mange'].replace('jordbær', ord_('jordbær'))} {tall[n]}."
     for n in range(0, 11):
         ut[f"frase:ble+tall:{n}"] = f"{f['ble']} {tall[n]}."

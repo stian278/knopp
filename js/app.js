@@ -2,7 +2,7 @@
    Startsiden, rundene og hagen
    ============================================================ */
 
-const VERSJON = 6;      // økes med én i hver commit, og vises nederst på startsiden
+const VERSJON = 7;      // økes med én i hver commit, og vises nederst på startsiden
 
 const vis = side => { document.body.dataset.side = side; for (const s of document.querySelectorAll(".side")) s.inert = s.id !== side; };
 
@@ -59,7 +59,7 @@ trykk($("#figur"), () => { $("#figur").classList.remove("hopp"); void $("#figur"
 $("#vert").addEventListener("click", () => { Lyd.start(); Lyd.plopp(Math.floor(Math.random() * 6)); $("#vert").classList.remove("hopp"); void $("#vert").offsetWidth; $("#vert").classList.add("hopp"); });
 document.addEventListener("contextmenu", e => { if (!e.target.closest("#voksen")) e.preventDefault(); });
 document.addEventListener("gesturestart", e => e.preventDefault());
-document.addEventListener("visibilitychange", () => { if (document.hidden) { Lyd.stopp(); clearTimeout(venteklokke); Lyd.ctx?.suspend(); } else Lyd.ctx?.resume(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { Lyd.stopp(); clearTimeout(venteklokke); Lyd.ctx?.suspend(); } else { Lyd.ctx?.resume(); if (gjenta) settKlokke(); } });
 Lyd.finnStemme(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => Lyd.finnStemme();
 Lyd.hentKlipp(); Pakke.hent(); tegnHjem(); vis("hjem");
 if ("serviceWorker" in navigator && location.protocol === "https:") {
