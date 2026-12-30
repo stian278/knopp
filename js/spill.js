@@ -40,9 +40,14 @@ function andreBokstaver(b, antall) {
 
 /* ---------- Økten: alt som venter på noe, sjekker at barnet ikke har gått ut imens ---------- */
 let okt = 0, gjenta = null, venteklokke;
-function sporsmal(...deler) { gjenta = () => { Lyd.si(...deler); clearTimeout(venteklokke); venteklokke = setTimeout(() => { $("#figur").classList.add("vink"); setTimeout(() => $("#figur").classList.remove("vink"), 900); gjenta?.(); }, 16000); }; return gjenta(); }
+function sporsmal(...deler) { gjenta = () => { settKlokke(); return Lyd.si(...deler); }; return gjenta(); }
+function settKlokke() {      // sier spørsmålet igjen når det har vært stille lenge, og aldri oppå noe annet
+  clearTimeout(venteklokke);
+  venteklokke = setTimeout(() => { if (!gjenta) return; if (Lyd.snakker) return settKlokke(); $("#figur").classList.add("vink"); setTimeout(() => $("#figur").classList.remove("vink"), 900); gjenta(); }, 16000);
+}
+document.addEventListener("pointerdown", () => { if (gjenta) settKlokke(); }, true);
 function rolig() { clearTimeout(venteklokke); gjenta = null; }
-const taletid = (tale, min = 1100, maks = 3600) => Promise.all([Promise.race([tale, vent(maks)]), vent(min)]);
+const taletid = (tale, min = 1100) => Promise.all([tale, vent(min)]);      // går først videre når alt er sagt
 
 /* Svarer med en gang fingeren treffer, og virker også med tastatur */
 function trykk(el, fn) { el.addEventListener("pointerdown", e => { e.preventDefault(); Lyd.start(); fn(e); }); el.addEventListener("click", e => { if (e.detail === 0) fn(e); }); }
@@ -62,7 +67,7 @@ function velg({ n, topp, tale, valg, ros, etter, kl = "" }) {
       return;
     }
     ferdig = true; rolig(); el.classList.add("riktig"); scene.classList.add("lost"); el.querySelector(".kron")?.style.setProperty("--apen", 1);
-    Lyd.riktig(); etter?.(scene); await vent(350); await taletid(Lyd.si(...ros)); scene.classList.remove("lost"); ok({ n, ok: !bom });
+    Lyd.riktig(); etter?.(scene); await taletid(Lyd.si(...ros), 1400); scene.classList.remove("lost"); ok({ n, ok: !bom });
   })));
 }
 const bokstavvalg = (b, antall) => stokk([b, ...andreBokstaver(b, antall)]).map(x => ({ html: tegnblomst(x, 2), navn: x, ok: x === b, si: [D.lyd(x)] }));
@@ -70,7 +75,7 @@ const tallvalg = (n, topp) => stokk([n, ...stokk(tallene(1, topp).filter(x => x 
 
 /* ---------- Finn bokstaven du hører ---------- */
 function finn() {
-  const b = trekk(aktive().filter(x => BOKSTAVORD[x] || Lyd.harStemme() || Lyd.klipp.has("lyd:" + x)));
+  const b = trekk(aktive().filter(x => BOKSTAVORD[x] || Lyd.kanSi(x)));
   return velg({ n: b, topp: BOKSTAVORD[b] ? bilde(BOKSTAVORD[b], "stor") : `<svg class="bilde stor" viewBox="50 60 100 90">${IKON.lytt}</svg>`, tale: [D.f("finn"), ...D.bokstav(b)], valg: bokstavvalg(b, niv(b) >= 2 ? 3 : 2), ros: [D.ros()] });
 }
 
@@ -106,7 +111,7 @@ function skriv(i) {
   async function slutt() {
     start.style.display = viser.style.display = "none"; rolig(); svg.classList.add("ferdig"); Lyd.riktig();
     const ord = !tall && BOKSTAVORD[t]; if (ord) scene.querySelector(".ark").insertAdjacentHTML("beforeend", bilde(ord, "belonning"));
-    await vent(300); await taletid(Lyd.si(...(tall ? [D.tall(+t)] : D.bokstav(t))), 1500); ok({ n: tall ? +t : t, ok: bom < 3 });
+    await taletid(Lyd.si(...(tall ? [D.tall(+t)] : D.bokstav(t))), 1800); ok({ n: tall ? +t : t, ok: bom < 3 });
   }
   const pek = e => { const m = svg.getScreenCTM().inverse(); return new DOMPoint(e.clientX, e.clientY).matrixTransform(m); };
   const avst = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -146,10 +151,10 @@ function lagOrd(i) {
     async function legg(el, k) {
       const x = el.dataset.b; el.style.translate = "";
       if (k < 0 || !ledig(k) || b[k] !== x) { if (k >= 0) { bom++; el.classList.remove("rist"); void el.offsetWidth; el.classList.add("rist"); Lyd.feil(); Lyd.si(D.lyd(x)); if (bom > 2) ruter[b.findIndex((_, j) => ledig(j))]?.classList.add("hint"); } return; }
-      ruter[k].dataset.fylt = 1; ruter[k].classList.remove("hint"); ruter[k].innerHTML = el.innerHTML; el.classList.add("brukt"); el.disabled = true; Lyd.plopp(k); Lyd.si(D.lyd(x));
+      ruter[k].dataset.fylt = 1; ruter[k].classList.remove("hint"); ruter[k].innerHTML = el.innerHTML; el.classList.add("brukt"); el.disabled = true; Lyd.plopp(k); const sagt = Lyd.si(D.lyd(x));
       if (ferdig || b.some((_, j) => ledig(j))) return;
-      ferdig = true; rolig(); const min = okt; await vent(700);
-      for (let j = 0; j < b.length && okt === min; j++) { ruter[j].classList.add("syng"); await taletid(Lyd.si(D.lyd(b[j])), 420, 1100); }      // lydene trekkes sammen til ordet
+      ferdig = true; rolig(); const min = okt; await taletid(sagt, 700); await vent(200);
+      for (let j = 0; j < b.length && okt === min; j++) { ruter[j].classList.add("syng"); await taletid(Lyd.si(D.lyd(b[j])), 420); }      // lydene trekkes sammen til ordet
       if (okt !== min) return;
       Lyd.riktig(); scene.querySelector(".ruter").classList.add("samlet"); await taletid(Lyd.si(si), 1500);
       const id = eget ? "*navn" : ord; T.ord[id] = ganger + 1; lagre(); ok({ n: null, ok: !bom });
@@ -184,7 +189,7 @@ function tell() {
     trykk(scene.querySelector(".ferdigknapp"), async () => {
       if (ferdig) return;
       if (har !== n) { bom++; Lyd.feil(); brett.classList.remove("rist"); void brett.offsetWidth; brett.classList.add("rist"); Lyd.si(D.f("ble"), D.tall(har), D.f("mange"), D.tall(n)); return; }
-      ferdig = true; rolig(); scene.classList.add("lost"); brett.firstChild.classList.add("dans"); Lyd.riktig(); await vent(300); await taletid(Lyd.si(D.tall(n), D.ros()), 1500); scene.classList.remove("lost"); ok({ n, ok: !bom });
+      ferdig = true; rolig(); scene.classList.add("lost"); brett.firstChild.classList.add("dans"); Lyd.riktig(); await taletid(Lyd.si(D.tall(n), D.ros()), 1800); scene.classList.remove("lost"); ok({ n, ok: !bom });
     });
   });
 }

@@ -1,6 +1,8 @@
 /* ============================================================
    Lyd og stemme. Har en voksen spilt inn en lyd i voksenhjørnet,
-   brukes den. Ellers leser nettleserens norske stemme.
+   brukes den. Ellers brukes den ferdige stemmen i stemme/, som er
+   laget av verktoy/lag_stemme.py. Nettleserens stemme leser bare
+   det de to andre mangler, som barnets navn.
    ============================================================ */
 
 /* ---------- Opptakene ligger bare på denne enheten ---------- */
@@ -10,10 +12,36 @@ const Lager = {
   async kjor(modus, fn) { const d = await this.db(); return new Promise((ok, nei) => { const t = d.transaction("opptak", modus), r = fn(t.objectStore("opptak")); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => nei(t.error); }); },
 };
 
+/* ---------- Den ferdige stemmen: hele setninger, pakket som IMA ADPCM i én fil ---------- */
+const Pakke = {
+  klipp: {}, rate: 22050, data: null, apnet: new Map(),
+  async hent() {
+    try {
+      const [i, b] = await Promise.all(["stemme/stemme.json", "stemme/stemme.bin"].map(f => fetch(f).then(s => { if (!s.ok) throw new Error(f); return s; })));
+      const { rate, klipp } = await i.json(); this.data = new Uint8Array(await b.arrayBuffer()); this.rate = rate; this.klipp = klipp;
+    } catch { }      // uten filene leser nettleserens stemme alt
+  },
+  har(k) { return Object.hasOwn(this.klipp, k); },
+  gi(k) {
+    if (!this.apnet.has(k)) { if (this.apnet.size > 60) this.apnet.delete(this.apnet.keys().next().value); this.apnet.set(k, { rate: this.rate, data: this.pakkUt(...this.klipp[k]) }); }
+    return this.apnet.get(k);
+  },
+  steg: [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767],
+  pakkUt(fra, antall) {
+    const ut = new Float32Array(antall); let p = 0, i = 0;
+    for (let n = 0; n < antall; n++) {
+      const k = this.data[fra + (n >> 1)] >> (4 * (n & 1)) & 15, s = this.steg[i];
+      const e = (s >> 3) + (k & 4 ? s : 0) + (k & 2 ? s >> 1 : 0) + (k & 1 ? s >> 2 : 0);
+      p = Math.max(-32768, Math.min(32767, k & 8 ? p - e : p + e)); i = Math.max(0, Math.min(88, i + (k & 4 ? 2 * (k & 3) + 2 : -1))); ut[n] = p / 32768;
+    }
+    return ut;
+  },
+};
+
 const vent = ms => new Promise(ok => setTimeout(ok, ms));
 
 const Lyd = {
-  ctx: null, stemme: null, lokal: null, klipp: new Map(), nr: 0, kilde: null, ytring: null,
+  ctx: null, stemme: null, lokal: null, klipp: new Map(), nr: 0, kilde: null, ytring: null, ledig: 0, snakker: false,
 
   /* Må kalles fra et trykk, ellers får ikke iPad lov til å lage lyd */
   start() {
@@ -40,41 +68,64 @@ const Lyd = {
     const norske = speechSynthesis.getVoices().filter(v => /^(nb|no|nn)([-_]|$)/i.test(v.lang)).sort((a, b) => p(b) - p(a));
     this.stemme = norske[0] || null; this.lokal = norske.find(v => v.localService) || null;
   },
-  harStemme() { return !!this.stemme; },
+  kanSi(b) { return this.klipp.has("lyd:" + b) || Pakke.har("lyd:" + b) || !!this.stemme; },
 
+  /* Bare én stemme om gangen: alt som sies, går gjennom si(), og det nyeste avbryter det forrige. Gir nummeret til den nye ytringen. */
   stopp() {
-    this.nr++; window.speechSynthesis?.cancel();
-    if (this.kilde) { try { this.kilde.stop(); } catch { } this.kilde = null; }
+    this.nr++; this.snakker = false; window.speechSynthesis?.cancel();
+    if (this.kilde) { const { s, a } = this.kilde, n = this.ctx.currentTime; this.kilde = null; a.gain.setTargetAtTime(0, n, .012); try { s.stop(n + .06); } catch { } this.opptatt(.06); }
+    return this.nr;
+  },
+  opptatt(sek) { if (this.ctx) this.ledig = Math.max(this.ledig, this.ctx.currentTime + sek); },      // en lyd som skal klinge ferdig før noen snakker
+
+  /* Venter til forrige stemme og lydeffekten faktisk har stilnet. cancel() bruker litt tid på iPad og med stemmer på nett. */
+  async stille(id) {
+    const t0 = Date.now(), snakker = () => { const s = window.speechSynthesis; return !!s && (s.speaking || s.pending); };
+    while (this.nr === id && Date.now() - t0 < 1500 && ((this.ctx?.state === "running" && this.ctx.currentTime < this.ledig) || (snakker() && Date.now() - t0 < 700))) await vent(25);
   },
 
-  /* Sier delene etter hverandre. En del er { k: nøkkelen til opptaket, t: teksten, privat: sant for barnets navn } */
+  /* Sier delene etter hverandre, og er ferdig når alt er sagt eller noe annet har tatt over.
+     En del er { k: nøkkelen til opptaket, t: teksten, privat: sant for barnets navn } */
   async si(...deler) {
-    this.stopp(); const id = this.nr, biter = [];
-    for (const d of deler.flat().filter(Boolean)) {
-      const klipp = this.klipp.get(d.k), sist = biter.at(-1);
-      if (klipp) biter.push({ klipp });
+    const id = this.stopp(), biter = [];
+    const alt = deler.flat().filter(Boolean);
+    for (let i = 0; i < alt.length; i++) {
+      const d = alt[i], egen = this.klipp.get(d.k), sist = biter.at(-1);
+      if (egen) { biter.push({ klipp: egen }); continue; }
+      let j = alt.length; const nokkel = () => alt.slice(i, j).map(x => x.k).join("+");      // den lengste ferdige setningen herfra, uten å hoppe over egne opptak
+      while (j > i && (alt.slice(i, j).some(x => this.klipp.has(x.k)) || !Pakke.har(nokkel()))) j--;
+      if (j > i) { biter.push({ klipp: Pakke.gi(nokkel()) }); i = j - 1; }
       else if (sist?.tekst && !sist.privat && !d.privat) sist.tekst += " " + d.t;      // samles, så setningen får riktig melodi. Navnet leses for seg
       else biter.push({ tekst: d.t, privat: d.privat });
     }
+    this.snakker = true; await this.stille(id);
     for (const b of biter) {
       if (this.nr !== id) return;
-      await (b.klipp ? this.spill(b.klipp) : this.les(b.tekst, b.privat));
+      await (b.klipp ? this.spill(b.klipp, id) : this.les(b.tekst, b.privat, id));
     }
+    if (this.nr === id) this.snakker = false;
   },
-  spill(k) {
+  spill(k, id) {
     if (!this.ctx) return Promise.resolve();
     return new Promise(ok => {
-      const b = this.ctx.createBuffer(1, k.data.length, k.rate), s = this.kilde = this.ctx.createBufferSource(), a = this.ctx.createGain();
-      b.copyToChannel(k.data, 0); s.buffer = b; a.gain.value = 1.1; s.connect(a); a.connect(this.ut); s.onended = ok; s.start();
-      setTimeout(ok, b.duration * 1000 + 400);
+      const b = this.ctx.createBuffer(1, k.data.length, k.rate), s = this.ctx.createBufferSource(), a = this.ctx.createGain();
+      b.copyToChannel(k.data, 0); s.buffer = b; a.gain.value = 1.1; s.connect(a); a.connect(this.ut); this.kilde = { s, a };
+      const ferdig = () => { clearTimeout(vakt); if (this.kilde?.s === s) this.kilde = null; ok(); }, vakt = setTimeout(ferdig, b.duration * 1000 + 600);
+      s.onended = ferdig; s.start();
     });
   },
-  les(t, privat) {
+  les(t, privat, id) {
     const v = this.stemme && (this.stemme.localService || (navigator.onLine && !privat)) ? this.stemme : this.lokal;      // navnet sendes aldri til en stemme på nett
     if (!v) return Promise.resolve();
     return new Promise(ok => {
-      const u = this.ytring = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .88; u.pitch = 1.05;
-      u.onend = u.onerror = ok; speechSynthesis.speak(u); setTimeout(ok, 2500 + t.length * 130);
+      const u = this.ytring = new SpeechSynthesisUtterance(t), t0 = Date.now(); let stille = 0, startet = false;
+      const ferdig = () => { clearInterval(vakt); ok(); };
+      const vakt = setInterval(() => {      // noen nettlesere glemmer å si fra at de er ferdige, så vi ser etter selv
+        const s = speechSynthesis; stille = s.speaking || s.pending ? 0 : stille + 1;
+        if (this.nr !== id || (stille > 2 && (startet || Date.now() - t0 > 2500))) return ferdig();
+        if (Date.now() - t0 > 15000) { s.cancel(); ferdig(); }
+      }, 150);
+      u.voice = v; u.lang = v.lang; u.rate = .88; u.pitch = 1.05; u.onstart = () => { startet = true; }; u.onend = u.onerror = ferdig; speechSynthesis.speak(u);
     });
   },
 
@@ -85,10 +136,10 @@ const Lyd = {
     a.gain.setValueAtTime(0, n); a.gain.linearRampToValueAtTime(volum, n + .012); a.gain.exponentialRampToValueAtTime(.001, n + lengde);
     o.connect(a); a.connect(this.ut); o.start(n); o.stop(n + lengde + .05);
   },
-  plopp(i = 0) { this.tone(300 + i * 45, 0, .12, .3, "sine", 620 + i * 60); },
-  riktig() { [523, 659, 784].forEach((f, i) => this.tone(f, i * .08, .4)); },
-  feil() { this.tone(260, 0, .22, .2, "sine", 190); },
-  jubel() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, i * .12, .5, .22)); },
+  plopp(i = 0) { this.tone(300 + i * 45, 0, .12, .3, "sine", 620 + i * 60); this.opptatt(.1); },
+  riktig() { this.stopp(); [523, 659, 784].forEach((f, i) => this.tone(f, i * .08, .4)); this.opptatt(.42); },
+  feil() { this.stopp(); this.tone(260, 0, .22, .2, "sine", 190); this.opptatt(.2); },
+  jubel() { this.stopp(); [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, i * .12, .5, .22)); this.opptatt(1.2); },
 };
 
 /* ---------- Delene setningene bygges av ---------- */

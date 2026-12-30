@@ -31,7 +31,7 @@ async function runde(k) {
   $("#scene").innerHTML = ""; $("#ferdig").hidden = false; $("#stor").innerHTML = knoppfigur(6);
   $("#ovd").innerHTML = [...ovd].map(([t, n], i) => `<span style="--i:${i}">${tegnblomst(t, n)}</span>`).join("");
   $("#igjen").onclick = () => runde(k);
-  konfetti(); Lyd.jubel(); await vent(700); if (okt === min) Lyd.si(D.f("ferdig"));
+  konfetti(); Lyd.jubel(); Lyd.si(D.f("ferdig"));
 }
 function konfetti() {
   document.querySelector(".regn")?.remove(); const r = document.createElement("div"); r.className = "regn"; r.setAttribute("aria-hidden", "true");
@@ -58,5 +58,5 @@ document.addEventListener("contextmenu", e => { if (!e.target.closest("#voksen")
 document.addEventListener("gesturestart", e => e.preventDefault());
 document.addEventListener("visibilitychange", () => { if (document.hidden) { Lyd.stopp(); clearTimeout(venteklokke); Lyd.ctx?.suspend(); } else Lyd.ctx?.resume(); });
 Lyd.finnStemme(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => Lyd.finnStemme();
-Lyd.hentKlipp(); tegnHjem(); vis("hjem");
+Lyd.hentKlipp(); Pakke.hent(); tegnHjem(); vis("hjem");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

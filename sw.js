@@ -2,7 +2,7 @@
    Er det nett, hentes alle filene på nytt i bakgrunnen og brukes neste gang appen åpnes.
    Nye filer appen trenger, må inn i FILER. */
 const LAGER = "knopp-1";
-const FILER = ["./", "stil.css", "js/data.js", "js/tegning.js", "js/lyd.js", "js/spill.js", "js/app.js", "js/voksen.js", "manifest.webmanifest", "ikoner/ikon-180.png", "ikoner/ikon-192.png", "ikoner/ikon-512.png"];
+const FILER = ["./", "stil.css", "js/data.js", "js/tegning.js", "js/lyd.js", "js/spill.js", "js/app.js", "js/voksen.js", "stemme/stemme.json", "stemme/stemme.bin", "manifest.webmanifest", "ikoner/ikon-180.png", "ikoner/ikon-192.png", "ikoner/ikon-512.png"];
 
 /* Alle filene byttes samlet, ellers kunne gamle og nye blitt blandet */
 async function hentAlt() {
