@@ -15,7 +15,8 @@ function tegnHjem() {
   }));
   $("#vert").innerHTML = knoppfigur(6);
 }
-function hjem() { okt++; rolig(); Lyd.stopp(); document.querySelector(".regn")?.remove(); vis("hjem"); }
+let nyVersjon = false;
+function hjem() { if (nyVersjon) return location.reload(); okt++; rolig(); Lyd.stopp(); document.querySelector(".regn")?.remove(); vis("hjem"); }
 
 /* ---------- En runde er seks oppgaver, og Knopp får ett kronblad for hver ---------- */
 async function runde(k) {
@@ -59,4 +60,10 @@ document.addEventListener("gesturestart", e => e.preventDefault());
 document.addEventListener("visibilitychange", () => { if (document.hidden) { Lyd.stopp(); clearTimeout(venteklokke); Lyd.ctx?.suspend(); } else Lyd.ctx?.resume(); });
 Lyd.finnStemme(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => Lyd.finnStemme();
 Lyd.hentKlipp(); Pakke.hent(); tegnHjem(); vis("hjem");
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js");
+  navigator.serviceWorker.addEventListener("message", e => {      // en ny versjon tas i bruk med en gang på startsiden, ellers når barnet går tilbake dit
+    if (e.data !== "ny versjon") return;
+    nyVersjon = true; if (document.body.dataset.side === "hjem") location.reload();
+  });
+}

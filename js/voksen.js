@@ -26,7 +26,8 @@ function tegnVoksen() {
       <p>Appen har en ferdig stemme som sier navnet på bokstavene («ess»). Skolen begynner med lyden («sss»), så spill gjerne inn bokstavlydene selv. Da brukes opptakene dine i stedet.${T.navn && !Lyd.lokal && !Lyd.klipp.has("navn") ? " Barnets navn blir bare sagt høyt hvis du spiller det inn, under Setningene." : ""} Opptakene lagres bare på denne enheten og kan tas opp på nytt når som helst.</p>
       ${Opptak.kan ? OPPTAKSLISTER().map(l => `<details><summary>${l.navn} <span class="teller"></span></summary>${l.tips ? `<p>${l.tips}</p>` : ""}<ul>${l.rader.map(([k, t, tekst]) => `<li data-k="${k}"><span class="tegn">${t !== "" ? `<svg viewBox="0 0 100 100">${glyf(t, 50, 50, 70)}</svg>` : ""}</span><span class="tekst"></span><button class="ta">Ta opp</button><button class="hor">Hør</button><button class="slett">Slett</button></li>`).join("")}</ul></details>`).join("") : "<p>Nettleseren gir ikke tilgang til mikrofonen her. Åpne appen fra nettadressen, ikke fra en fil.</p>"}
       <p class="melding" role="status"></p></section>
-    <section><h2>Begynn på nytt</h2><p>Lukker alle blomstene igjen. Navn og opptak beholdes.</p><button class="nullstill">Nullstill framgangen</button></section>`;
+    <section><h2>Begynn på nytt</h2><p>Lukker alle blomstene igjen. Navn og opptak beholdes.</p><button class="nullstill">Nullstill framgangen</button></section>
+    <section><h2>Versjon</h2><p class="versjon" role="status"></p><button class="hent">Se etter ny versjon</button></section>`;
   const f = $("#voksenflate"), meld = t => { f.querySelector(".melding").textContent = t; };
   f.querySelector(".lukk").onclick = () => { Opptak.stoppNa?.(); hjem(); };
   const inn = $("#navn"); inn.value = T.navn;
@@ -49,6 +50,19 @@ function tegnVoksen() {
   const n = f.querySelector(".nullstill"); let sikker = false;
   n.onclick = () => { if (!sikker) { sikker = true; n.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { sikker = false; n.textContent = "Nullstill framgangen"; }, 4000); return; } T.niv = {}; T.ord = {}; T.antall = {}; lagre(); tegnVoksen(); };
   frisk();
+  const versjon = f.querySelector(".versjon"), hent = f.querySelector(".hent"), sw = navigator.serviceWorker?.controller;
+  fetch("js/app.js").then(s => { const d = new Date(s.headers.get("last-modified")); if (d > 0) versjon.textContent = `Du har versjonen fra ${d.toLocaleString("nb-NO", { dateStyle: "long", timeStyle: "short" })}.`; }).catch(() => { });
+  hent.onclick = () => {
+    if (!sw) return location.reload();
+    hent.disabled = true; versjon.textContent = "Ser etter ny versjon …";
+    navigator.serviceWorker.addEventListener("message", function svar(e) {
+      if (!["hentet ny", "har siste", "fikk ikke hentet"].includes(e.data)) return;
+      navigator.serviceWorker.removeEventListener("message", svar); hent.disabled = false;
+      if (e.data === "hentet ny") return location.reload();
+      versjon.textContent = e.data === "har siste" ? "Du har siste versjon." : "Fikk ikke hentet ny versjon. Sjekk at enheten har nett.";
+    });
+    sw.postMessage("hent");
+  };
 }
 
 /* Knappen må holdes inne, så barna ikke havner her */
