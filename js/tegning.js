@@ -166,6 +166,6 @@ const IKON = {
 };
 const TEGNKNAPP = {
   hus: `<svg viewBox="0 0 48 48"><path d="M7 24 L24 9 L41 24 M12 21 V39 H36 V21" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  igjen: `<svg viewBox="0 0 48 48"><path d="M38 24 A14 14 0 1 1 32 12.5 M33 4 V14 H23" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  igjen: `<svg viewBox="0 0 48 48"><path d="M38 27 A14.2 14.2 0 1 1 33.1 13.1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M38 7.4 L41 19.7 L28.3 18.9Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`,
   hake: `<svg viewBox="0 0 48 48"><path d="M9 25 L20 36 L40 12" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
