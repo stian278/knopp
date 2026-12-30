@@ -14,8 +14,9 @@ const Lager = {
 
 /* ---------- Den ferdige stemmen: hele setninger, pakket som IMA ADPCM i én fil ---------- */
 const Pakke = {
-  klipp: {}, rate: 22050, data: null, apnet: new Map(),
-  async hent() {
+  klipp: {}, rate: 22050, data: null, apnet: new Map(), klar: null,
+  hent() { return this.klar ??= this.last(); },
+  async last() {
     try {
       const [i, b] = await Promise.all(["stemme/stemme.json", "stemme/stemme.bin"].map(f => fetch(f).then(s => { if (!s.ok) throw new Error(f); return s; })));
       const { rate, klipp } = await i.json(); this.data = new Uint8Array(await b.arrayBuffer()); this.rate = rate; this.klipp = klipp;
@@ -87,7 +88,8 @@ const Lyd = {
   /* Sier delene etter hverandre, og er ferdig når alt er sagt eller noe annet har tatt over.
      En del er { k: nøkkelen til opptaket, t: teksten, privat: sant for barnets navn } */
   async si(...deler) {
-    const id = this.stopp(), biter = [];
+    const id = this.stopp(), biter = []; this.snakker = true;
+    await Promise.race([Pakke.hent(), vent(4000)]); if (this.nr !== id) return;      // trykkes det før stemmen er lastet, venter vi litt på den
     const alt = deler.flat().filter(Boolean);
     for (let i = 0; i < alt.length; i++) {
       const d = alt[i], egen = this.klipp.get(d.k), sist = biter.at(-1);
@@ -98,7 +100,7 @@ const Lyd = {
       else if (sist?.tekst && !sist.privat && !d.privat) sist.tekst += " " + d.t;      // samles, så setningen får riktig melodi. Navnet leses for seg
       else biter.push({ tekst: d.t, privat: d.privat });
     }
-    this.snakker = true; await this.stille(id);
+    await this.stille(id);
     for (const b of biter) {
       if (this.nr !== id) return;
       await (b.klipp ? this.spill(b.klipp, id) : this.les(b.tekst, b.privat, id));
