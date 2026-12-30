@@ -1,6 +1,6 @@
-"""Lager stemmen i stemme/ fra teksten i js/data.js.
+"""Lager en reservestemme i stemme/ fra teksten i js/data.js, uten nett.
 
-Kjøres på nytt når ord eller setninger endres:
+Erstatter Oslo-stemmen fra Nasjonalbiblioteket som ligger der:
     python verktoy/lag_stemme.py <mappe med nb_NO-vox-medium.onnx og .onnx.json>
 Krever piper-tts, numpy og node. Stemmen er rasmusjs/nb_NO-vox-medium fra Hugging Face (CC0).
 """

@@ -24,6 +24,7 @@ function tegnVoksen() {
       <div class="bokstavvalg">${BOKSTAVER.map(b => `<button data-b="${b}" aria-pressed="${uke(b)}" aria-label="${b}">${T.niv[b] == null ? lukket(b) : tegnblomst(b, niv(b))}</button>`).join("")}</div></section>
     <section><h2>Din egen stemme</h2>
       <p>Appen har en ferdig stemme som sier navnet på bokstavene («ess»). Skolen begynner med lyden («sss»), så spill gjerne inn bokstavlydene selv. Da brukes opptakene dine i stedet.${T.navn && !Lyd.lokal && !Lyd.klipp.has("navn") ? " Barnets navn blir bare sagt høyt hvis du spiller det inn, under Setningene." : ""} Opptakene lagres bare på denne enheten og kan tas opp på nytt når som helst.</p>
+      <p>Den ferdige stemmen er laget med talesyntese fra Nasjonalbiblioteket.</p>
       ${Opptak.kan ? OPPTAKSLISTER().map(l => `<details><summary>${l.navn} <span class="teller"></span></summary>${l.tips ? `<p>${l.tips}</p>` : ""}<ul>${l.rader.map(([k, t, tekst]) => `<li data-k="${k}"><span class="tegn">${t !== "" ? `<svg viewBox="0 0 100 100">${glyf(t, 50, 50, 70)}</svg>` : ""}</span><span class="tekst"></span><button class="ta">Ta opp</button><button class="hor">Hør</button><button class="slett">Slett</button></li>`).join("")}</ul></details>`).join("") : "<p>Nettleseren gir ikke tilgang til mikrofonen her. Åpne appen fra nettadressen, ikke fra en fil.</p>"}
       <p class="melding" role="status"></p></section>
     <section><h2>Begynn på nytt</h2><p>Lukker alle blomstene igjen. Navn og opptak beholdes.</p><button class="nullstill">Nullstill framgangen</button></section>

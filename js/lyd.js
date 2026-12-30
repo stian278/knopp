@@ -1,8 +1,8 @@
 /* ============================================================
    Lyd og stemme. Har en voksen spilt inn en lyd i voksenhjørnet,
-   brukes den. Ellers brukes den ferdige stemmen i stemme/, som er
-   laget av verktoy/lag_stemme.py. Nettleserens stemme leser bare
-   det de to andre mangler, som barnets navn.
+   brukes den. Ellers brukes den ferdige stemmen i stemme/, den
+   mannlige Oslo-stemmen fra Nasjonalbiblioteket. Nettleserens stemme
+   leser bare det de to andre mangler, som barnets navn.
    ============================================================ */
 
 /* ---------- Opptakene ligger bare på denne enheten ---------- */
@@ -81,7 +81,7 @@ const Lyd = {
   /* Venter til forrige stemme og lydeffekten faktisk har stilnet. cancel() bruker litt tid på iPad og med stemmer på nett. */
   async stille(id) {
     const t0 = Date.now(), snakker = () => { const s = window.speechSynthesis; return !!s && (s.speaking || s.pending); };
-    while (this.nr === id && Date.now() - t0 < 1500 && ((this.ctx?.state === "running" && this.ctx.currentTime < this.ledig) || (snakker() && Date.now() - t0 < 700))) await vent(25);
+    while (this.nr === id && ((this.ctx?.state === "running" && this.ctx.currentTime < this.ledig && Date.now() - t0 < 5000) || (snakker() && Date.now() - t0 < 700))) await vent(25);
   },
 
   /* Sier delene etter hverandre, og er ferdig når alt er sagt eller noe annet har tatt over.
@@ -110,7 +110,10 @@ const Lyd = {
     return new Promise(ok => {
       const b = this.ctx.createBuffer(1, k.data.length, k.rate), s = this.ctx.createBufferSource(), a = this.ctx.createGain();
       b.copyToChannel(k.data, 0); s.buffer = b; a.gain.value = 1.1; s.connect(a); a.connect(this.ut); this.kilde = { s, a };
-      const ferdig = () => { clearTimeout(vakt); if (this.kilde?.s === s) this.kilde = null; ok(); }, vakt = setTimeout(ferdig, b.duration * 1000 + 600);
+      const slutt = this.ctx.currentTime + b.duration + .3, t0 = Date.now(), ferdig = () => { clearInterval(vakt); if (this.kilde?.s === s) this.kilde = null; ok(); };
+      const vakt = setInterval(() => {      // følger lydklokken, for lyden kan bruke tid på å våkne. Står den helt, stoppes klippet
+        if (this.ctx.currentTime > slutt) ferdig(); else if (Date.now() - t0 > b.duration * 1000 + 5000) { s.stop(); ferdig(); }
+      }, 100);
       s.onended = ferdig; s.start();
     });
   },

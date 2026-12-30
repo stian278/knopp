@@ -2,7 +2,7 @@
    Startsiden, rundene og hagen
    ============================================================ */
 
-const VERSJON = 4;      // økes med én i hver commit, og vises nederst på startsiden
+const VERSJON = 5;      // økes med én i hver commit, og vises nederst på startsiden
 
 const vis = side => { document.body.dataset.side = side; for (const s of document.querySelectorAll(".side")) s.inert = s.id !== side; };
 
@@ -63,9 +63,12 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { Lyd
 Lyd.finnStemme(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => Lyd.finnStemme();
 Lyd.hentKlipp(); Pakke.hent(); tegnHjem(); vis("hjem");
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  navigator.serviceWorker.register("sw.js");
-  navigator.serviceWorker.addEventListener("message", e => {      // en ny versjon tas i bruk med en gang på startsiden, ellers når barnet går tilbake dit
-    if (e.data !== "ny versjon") return;
-    nyVersjon = true; if (document.body.dataset.side === "hjem") location.reload();
-  });
+  const sw = navigator.serviceWorker, forst = !sw.controller, ny = () => { nyVersjon = true; if (document.body.dataset.side === "hjem") location.reload(); };      // tas i bruk med en gang på startsiden, ellers når barnet går tilbake dit
+  sw.register("sw.js");
+  sw.addEventListener("message", e => { if (e.data === "ny versjon") ny(); });
+  sw.addEventListener("controllerchange", () => { if (!forst) ny(); });
+  /* iPaden lar appen ligge åpen i bakgrunnen, så den ser også etter ny versjon når den hentes fram, og hvert kvarter mens den er framme */
+  let sist = Date.now();
+  const se = minst => { if (document.hidden || nyVersjon || Date.now() - sist < minst) return; sist = Date.now(); sw.controller?.postMessage("se"); sw.ready.then(r => r.update()).catch(() => { }); };
+  document.addEventListener("visibilitychange", () => se(3e4)); setInterval(() => se(9e5), 6e4);
 }
