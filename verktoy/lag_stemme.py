@@ -29,7 +29,7 @@ def setninger():
     ord_ = lambda o: f"[[{UTTALE[o]}]]" if o in UTTALE else o
     navn = lambda b: f"[[{BOKSTAVNAVN[b]}]]"
     alle = sorted({*bokord.values(), *d["STAVEORD"], *(o for p in d["RIM"] for o in p)})
-    ut = {f"frase:{k}": t.replace("jordbær", ord_("jordbær")) for k, t in f.items()}
+    ut = {f"frase:{k}": t for k, t in f.items()}
     ut |= {f"ord:{o}": ord_(o) + "." for o in alle}
     ut |= {f"tall:{n}": t + "." for n, t in enumerate(tall)}
     for b in d["BOKSTAVER"]:
@@ -43,7 +43,7 @@ def setninger():
     for a in (o for p in d["RIM"] for o in p):
         ut[f"frase:rim+ord:{a}"] = f"{f['rim']} {ord_(a)}?"
     for n in range(1, 11):
-        ut[f"frase:mange+tall:{n}"] = f"{f['mange'].replace('jordbær', ord_('jordbær'))} {tall[n]}."
+        ut[f"frase:vil+tall:{n}+ord:jordbær"] = f"{f['vil']} {'ett' if n == 1 else tall[n]} {ord_('jordbær')}."
     for n in range(0, 11):
         ut[f"frase:ble+tall:{n}"] = f"{f['ble']} {tall[n]}."
     for a in range(1, 10):

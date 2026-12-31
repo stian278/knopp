@@ -2,7 +2,7 @@
    Startsiden, rundene og hagen
    ============================================================ */
 
-const VERSJON = 8;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 9;      // økes med én i hver commit, og vises i «For voksne»
 
 const vis = side => { document.body.dataset.side = side; for (const s of document.querySelectorAll(".side")) s.inert = s.id !== side; };
 

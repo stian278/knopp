@@ -154,6 +154,7 @@ const D = {
   lyd: b => ({ k: "lyd:" + b, t: b.toLowerCase() + "," }),
   ord: o => ({ k: "ord:" + o, t: o }),
   tall: n => ({ k: "tall:" + n, t: TALLORD[n] }),
+  bær: n => [D.f("vil"), n === 1 ? { ...D.tall(1), t: "ett" } : D.tall(n), D.ord("jordbær")],
   navn: () => ({ k: "navn", t: T.navn, privat: true }),
   bokstav: b => BOKSTAVORD[b] ? [D.lyd(b), D.f("somi"), D.ord(BOKSTAVORD[b])] : [D.lyd(b)],
   ros: () => D.f("ros" + (1 + Math.floor(Math.random() * 3))),

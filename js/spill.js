@@ -187,12 +187,12 @@ function tell() {
     <button class="ferdigknapp" aria-label="Ferdig">${TEGNKNAPP.hake}</button>`;
   const brett = scene.querySelector(".larvebrett"), bær = [...scene.querySelectorAll(".jordbar")];
   const tegn = ny => { brett.innerHTML = larve(har, ny ? "ny" : ""); brett.querySelectorAll(".ledd").forEach(l => trykk(l, () => { if (ferdig || !har) return; har--; bær.find(b => b.classList.contains("spist")).classList.remove("spist"); Lyd.tone(420, 0, .15, .2, "sine", 260); tegn(); })); };      // trykk på larven for å ta tilbake
-  tegn(); sporsmal(D.f("mange"), D.tall(n));
+  tegn(); sporsmal(D.bær(n));
   return new Promise(ok => {
     bær.forEach(el => trykk(el, () => { if (ferdig || el.classList.contains("spist")) return; el.classList.add("spist"); har++; Lyd.plopp(har); tegn(true); Lyd.si(D.tall(har)); }));
     trykk(scene.querySelector(".ferdigknapp"), async () => {
       if (ferdig) return;
-      if (har !== n) { bom++; Lyd.feil(); brett.classList.remove("rist"); void brett.offsetWidth; brett.classList.add("rist"); Lyd.si(D.f("ble"), D.tall(har), D.f("mange"), D.tall(n)); return; }
+      if (har !== n) { bom++; Lyd.feil(); brett.classList.remove("rist"); void brett.offsetWidth; brett.classList.add("rist"); Lyd.si(D.f("ble"), D.tall(har), D.bær(n)); return; }
       ferdig = true; rolig(); scene.classList.add("lost"); brett.firstChild.classList.add("dans"); Lyd.riktig(); await taletid(Lyd.si(D.tall(n), D.ros()), 1800); scene.classList.remove("lost"); ok({ n, ok: !bom });
     });
   });
