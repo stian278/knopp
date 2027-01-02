@@ -7,7 +7,7 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; background: #8fd0e6; color: var(--blekk); font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-button:focus-visible, input:focus-visible, summary:focus-visible { outline: 5px solid var(--blekk); outline-offset: 4px; border-radius: 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible { outline: 5px solid var(--blekk); outline-offset: 4px; border-radius: 20px; }
 svg { display: block; pointer-events: none; }
 
 .side { position: fixed; inset: 0; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
@@ -34,6 +34,11 @@ body[data-side="spill"] #spill, body[data-side="hage"] #hage { animation: apne .
 #voksenknapp { position: absolute; right: var(--hoyre); bottom: var(--bunnkant); z-index: 2; padding: 9px 18px; border-radius: 30px; color: var(--krem); background: linear-gradient(var(--gronn), var(--gronn)) no-repeat left / 0 100% rgb(0 0 0 / .28); font-size: 15px; font-weight: 700; line-height: 1.15; }
 #voksenknapp small { display: block; font-size: 12px; font-weight: 500; }
 #voksenknapp.holder { background-size: 100% 100%; transition: background-size 2s linear; }
+
+#tilhylla { position: absolute; left: var(--venstre); top: var(--kant); z-index: 2; width: 80px; height: 80px; display: grid; place-items: center; border-radius: 50%; color: inherit; background: var(--krem); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#tilhylla svg { width: 48px; } #tilhylla:active { scale: .93; }
+/* Blomstene gir plass til knappen på lave skjermer */
+@media (orientation: landscape) and (max-height: 660px) { #tilhylla:not([hidden]) ~ #bed { --b: min(36vh, (100vw - var(--venstre) - var(--hoyre) - 92px - 10vw) / 4); left: calc(var(--venstre) + 88px); right: var(--hoyre); } }
 
 /* ---------- Spillene ---------- */
 #spill { background: var(--bunn); }
@@ -126,6 +131,7 @@ details { margin-top: 12px; background: #fff; border-radius: 16px; padding: 14px
 @media (orientation: portrait) {
   #bed { --b: min(42vw, 20vh); grid-template-columns: repeat(2, var(--b)); gap: 1.6vh 6vw; padding-bottom: 9vh; }
   .spillblomst:nth-child(n) { left: 0; } .spillblomst:nth-child(4n+1), .spillblomst:nth-child(4n+2) { left: -3vw; } .spillblomst:nth-child(4n+3), .spillblomst:nth-child(4n) { left: 3vw; }
+  #tilhylla:not([hidden]) ~ #bed { --b: min(42vw, (100vh - var(--kant) - 76px - 18vh) / 4); top: calc(var(--kant) + 76px); }
   #vert { width: 19vw; bottom: -3vh; } .bakke { height: 13vh; } #scene { bottom: 14vh; }
   .valg { flex-wrap: wrap; gap: 3vw; } .svar { width: 27vw; } .valg[data-antall="4"] .svar { width: 36vw; max-width: 21vh; } .rekke.monster span { width: 11vw; }
   .belonning { left: auto; right: -3%; bottom: -13vh; width: min(17vh, 30vw); }

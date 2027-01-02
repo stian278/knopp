@@ -2,7 +2,7 @@
    Startsiden, rundene og hagen
    ============================================================ */
 
-const VERSJON = 9;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 10;      // økes med én i hver commit, og vises i «For voksne»
 
 const vis = side => { document.body.dataset.side = side; for (const s of document.querySelectorAll(".side")) s.inert = s.id !== side; };
 
@@ -54,6 +54,7 @@ function apneHage() {
 
 /* ---------- I gang ---------- */
 for (const el of document.querySelectorAll(".hjemknapp")) { el.innerHTML = TEGNKNAPP.hus; el.addEventListener("click", hjem); }
+$("#tilhylla").innerHTML = TEGNKNAPP.hus; $("#tilhylla").hidden = !new URLSearchParams(location.search).has("hylle");      // åpnet fra den felles startsiden
 $("#igjen").innerHTML = TEGNKNAPP.igjen;
 trykk($("#figur"), () => { $("#figur").classList.remove("hopp"); void $("#figur").offsetWidth; $("#figur").classList.add("hopp"); gjenta?.(); });
 $("#vert").addEventListener("click", () => { Lyd.start(); Lyd.plopp(Math.floor(Math.random() * 6)); $("#vert").classList.remove("hopp"); void $("#vert").offsetWidth; $("#vert").classList.add("hopp"); });
